@@ -15,7 +15,7 @@
     "tracing",
     "otlp",
     "mcp",
-    "sepolia-414",
+    "semantic-conventions",
     "cost-attribution",
     "sqlite",
     "zero-dependency",
@@ -23,7 +23,7 @@
   ],
   "hotspot": "2026-11 起，OpenTelemetry GenAI 语义约定从主仓迁到独立仓库 semantic-conventions-genai（v0.1.0 于 2026-11-21 发布），gen_ai.system 改名 gen_ai.provider.name、cache_creation.input_tokens 改名 cache_write.input_tokens；MCP 2026-07-28 规范也加入了 SEP-414（traceparent 走 JSON-RPC 的 params._meta）。规范还在 Development，埋错的方式却已经稳定：漏 operation.name、用弃用键、Kind 填错、把 prompt 原文直接打进属性",
   "positioning": "不复述「可观测性很重要」。这条路上真正难的是把「验收」做成能打分的尺子：一条 span 到底缺什么、扣多少分、先修哪三条；成本怎么算才不被「缓存是输入子集」「reasoning 是 output 子集」坑；一条 200 个 span 的 trace 谁最慢（self time 只减直接子 span，否则减出负数）；以及孤儿 span 为什么不挂到根上（挂上去就把断链伪装成正常，评分永远发现不了）。AgentLens 把这些口径写死在代码里、用 40 条反例语料锁住，改一处就会红。",
-  "stack": "纯 Python 3.9+ 零依赖 / 126 文件 / 85 个 py 文件 / 8800 行代码 / 189 条单测 / 74 项 doctor 自检 / 8 份预设 / 40 条语料反例 / 4 个 JSON Schema / 12 篇 ADR / 16 个可跑示例 / 7 个门禁与运维工具 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions / 8 道门禁",
+  "stack": "纯 Python 3.9+ 零依赖 / 146 文件 / 85 个 py 文件 / 8587 行代码 / 189 条单测 / 74 项 doctor 自检 / 8 份预设 / 40 条语料反例 / 4 个 JSON Schema / 12 篇 ADR / 16 个可跑示例 / 7 个门禁与运维工具 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions / 8 道门禁",
   "verify": {
     "tests": [
       "-m",

@@ -98,6 +98,17 @@ attrs = {A.OPERATION_NAME: "execute_tool", A.TOOL_NAME: "search_docs"}
 - 语料反例：**40 条**（`corpora/*.json`）
 - ADR：**12 篇**（`docs/adr/`，只写这次真踩过的决策）
 
+当前仓库（自动生成，见 `docs/audit.md`）：
+
+| 指标 | 数值 |
+| --- | --- |
+| 文件总数 | 146 |
+| Python 模块 | 53 个（另有 16 个示例脚本、5 个单测模块） |
+| Python 代码行 | 约 8800 |
+| 文档 (.md) | 25 篇 |
+| JSON Schema | 4 |
+| 门禁/运维脚本 | 7 |
+
 ```bash
 python scripts/verify_all.py --fast   # 门禁 + doctor + 单测
 python scripts/verify_all.py          # 再加 16 个示例
