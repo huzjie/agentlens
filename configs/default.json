@@ -1,0 +1,16 @@
+{
+  "name": "default",
+  "description": "稳态默认预设：内容属性一律丢弃，只保留 gen_ai.* 结构化属性；按内置价目表估算成本。",
+  "semconv_repo": "open-telemetry/semantic-conventions-genai",
+  "semconv_version": "v0.1.0",
+  "content_policy": "drop",
+  "sampled": true,
+  "max_body_bytes": 8388608,
+  "price_table": "",
+  "retention_days": 30,
+  "grade_threshold": "B",
+  "extra": {
+    "owner": "platform-observability",
+    "notes": "适用于绝大多数自建 Agent 服务；升级语义约定时先跑 check_presets 再灰度。"
+  }
+}

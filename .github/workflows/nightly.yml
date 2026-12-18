@@ -1,0 +1,23 @@
+name: nightly
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: 健康检查
+        run: python tools/healthcheck.py
+      - name: 仓库审计
+        run: python tools/audit_report.py --json
+      - name: 全量校验
+        run: python scripts/verify_all.py
+      - name: 文档口径
+        run: python tools/check_claims.py

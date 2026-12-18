@@ -1,0 +1,15 @@
+[Unit]
+Description=AgentLens OTLP receiver + trace viewer
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/agentlens
+Environment=AGENTLENS_DB=/var/lib/agentlens/agentlens.db
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m agentlens serve --port 4317 --viewer 8787
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,27 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: 发布前校验
+        run: python scripts/verify_all.py --fast
+      - name: 打包
+        run: python -m zipfile -c agentlens-${{ github.ref_name }}.zip agentlens configs schemas corpora tools scripts examples docs
+      - name: 创建 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: agentlens-${{ github.ref_name }}.zip
+          generate_release_notes: true

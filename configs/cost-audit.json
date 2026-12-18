@@ -1,0 +1,16 @@
+{
+  "name": "cost-audit",
+  "description": "成本审计预设：偏向「精确计费」口径，保留 180 天，采样关闭，最小等级放宽（关注钱而不是合规）。",
+  "semconv_repo": "open-telemetry/semantic-conventions-genai",
+  "semconv_version": "v0.1.0",
+  "content_policy": "hash",
+  "sampled": false,
+  "max_body_bytes": 8388608,
+  "price_table": "configs/prices/contract-2026.json",
+  "retention_days": 180,
+  "grade_threshold": "C",
+  "extra": {
+    "owner": "finops",
+    "notes": "开票前用本预设导出，价目表以合同价覆盖内置快照。"
+  }
+}

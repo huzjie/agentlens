@@ -1,0 +1,16 @@
+{
+  "name": "strict",
+  "description": "最严预设：内容键哈希化保留可追溯指纹，等级门槛提到 A，保留期拉长到 90 天。用于合规审计与对外交付。",
+  "semconv_repo": "open-telemetry/semantic-conventions-genai",
+  "semconv_version": "v0.1.0",
+  "content_policy": "hash",
+  "sampled": false,
+  "max_body_bytes": 4194304,
+  "price_table": "",
+  "retention_days": 90,
+  "grade_threshold": "A",
+  "extra": {
+    "owner": "compliance",
+    "notes": "hash 策略保留 sha256 指纹，可验证同一 prompt 是否重复出现，但不落原文。"
+  }
+}

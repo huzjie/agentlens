@@ -1,0 +1,261 @@
+{
+  "corpus": "instrumentation-mistakes-2",
+  "version": 1,
+  "semconv": "open-telemetry/semantic-conventions-genai@v0.1.0",
+  "description": "第二批埋点反例：覆盖多 Agent 协作、工具重试、检索、缓存与超时场景。",
+  "cases": [
+    {
+      "id": "multi-agent-subagent-empty-name",
+      "note": "子 agent 的 invoke_agent 没写 agent.name。",
+      "expect_grade": "D",
+      "expect_finding": "missing-required",
+      "span": {
+        "name": "invoke_agent",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "invoke_agent",
+          "gen_ai.agent.id": "agent_02"
+        }
+      }
+    },
+    {
+      "id": "multi-agent-ok",
+      "note": "子 agent 带 id/version，应到 A 级。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "invoke_agent researcher",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "invoke_agent",
+          "gen_ai.agent.name": "researcher",
+          "gen_ai.agent.id": "agent_02",
+          "gen_ai.agent.version": "0.9.1",
+          "gen_ai.conversation.id": "conv_02"
+        }
+      }
+    },
+    {
+      "id": "tool-retry-storm-span",
+      "note": "同一工具的失败重试 span，error.type 必须是规范里的取值。",
+      "expect_finding": "missing-recommended",
+      "span": {
+        "name": "execute_tool search_docs",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "search_docs",
+          "error.type": "timeout"
+        }
+      }
+    },
+    {
+      "id": "tool-timeout-ok",
+      "note": "工具超时 span，带 call.id 与 error.type。",
+      "expect_finding": "missing-recommended",
+      "span": {
+        "name": "execute_tool search_docs",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "search_docs",
+          "gen_ai.tool.call.id": "call_02",
+          "error.type": "timeout"
+        }
+      }
+    },
+    {
+      "id": "retrieval-with-source",
+      "note": "retrieval 带 data_source.id。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "retrieval docs",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "retrieval",
+          "gen_ai.data_source.id": "docs"
+        }
+      }
+    },
+    {
+      "id": "embeddings-ok",
+      "note": "embeddings 带 input_tokens。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "embeddings text-embedding-3-small",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "embeddings",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "text-embedding-3-small",
+          "gen_ai.usage.input_tokens": 300
+        }
+      }
+    },
+    {
+      "id": "cache-write-new-key",
+      "note": "使用新键 gen_ai.usage.cache_write.input_tokens，不再算弃用。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.response.model": "gpt-4o",
+          "gen_ai.usage.input_tokens": 100,
+          "gen_ai.usage.output_tokens": 50,
+          "gen_ai.response.finish_reasons": ["stop"],
+          "gen_ai.response.id": "resp_03",
+          "gen_ai.conversation.id": "conv_03",
+          "gen_ai.usage.cache_write.input_tokens": 20
+        }
+      }
+    },
+    {
+      "id": "cache-read-key",
+      "note": "cache_read 是 input 的子集，评分同样不扣分。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.response.model": "gpt-4o",
+          "gen_ai.usage.input_tokens": 1000,
+          "gen_ai.usage.output_tokens": 50,
+          "gen_ai.response.finish_reasons": ["stop"],
+          "gen_ai.response.id": "resp_04",
+          "gen_ai.conversation.id": "conv_04",
+          "gen_ai.usage.cache_read.input_tokens": 800
+        }
+      }
+    },
+    {
+      "id": "system-instructions-opt-in",
+      "note": "system_instructions 也是内容型 Opt-In，不应扣分。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.response.model": "gpt-4o",
+          "gen_ai.usage.input_tokens": 100,
+          "gen_ai.usage.output_tokens": 50,
+          "gen_ai.response.finish_reasons": ["stop"],
+          "gen_ai.response.id": "resp_05",
+          "gen_ai.conversation.id": "conv_05",
+          "gen_ai.system_instructions": "you are a helpful assistant"
+        }
+      }
+    },
+    {
+      "id": "eval-result-span",
+      "note": "带评估结果的 span，evaluation.* 为附加属性。",
+      "expect_finding": "missing-recommended",
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.evaluation.name": "helpfulness",
+          "gen_ai.evaluation.score.value": 0.87,
+          "gen_ai.evaluation.score.label": "good"
+        }
+      }
+    },
+    {
+      "id": "wrong-kind-internal-for-chat",
+      "note": "chat 埋成 internal（默认值忘改）。",
+      "expect_finding": "span-kind",
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.response.model": "gpt-4o",
+          "gen_ai.usage.input_tokens": 100,
+          "gen_ai.usage.output_tokens": 50,
+          "gen_ai.response.finish_reasons": ["stop"],
+          "gen_ai.response.id": "resp_06",
+          "gen_ai.conversation.id": "conv_06"
+        }
+      }
+    },
+    {
+      "id": "create-agent-wrong-kind",
+      "note": "create_agent 应为 client，埋成 internal。",
+      "expect_finding": "span-kind",
+      "span": {
+        "name": "create_agent planner",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "create_agent",
+          "gen_ai.agent.name": "planner",
+          "gen_ai.agent.id": "agent_01",
+          "gen_ai.provider.name": "openai"
+        }
+      }
+    },
+    {
+      "id": "plan-missing-agent-name",
+      "note": "plan 只要求 operation.name，缺 agent.name 只算 Recommended。",
+      "expect_finding": "missing-recommended",
+      "span": {
+        "name": "plan",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "plan"
+        }
+      }
+    },
+    {
+      "id": "workflow-missing-name",
+      "note": "invoke_workflow 缺 workflow.name。",
+      "expect_finding": "missing-recommended",
+      "span": {
+        "name": "invoke_workflow",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "invoke_workflow"
+        }
+      }
+    },
+    {
+      "id": "unknown-provider-allowed",
+      "note": "未知 provider 值合法（非穷举）。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "chat my-model",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "my-in-house-gateway",
+          "gen_ai.request.model": "my-model",
+          "gen_ai.response.model": "my-model",
+          "gen_ai.usage.input_tokens": 10,
+          "gen_ai.usage.output_tokens": 5,
+          "gen_ai.response.finish_reasons": ["stop"],
+          "gen_ai.response.id": "resp_07",
+          "gen_ai.conversation.id": "conv_07"
+        }
+      }
+    }
+  ]
+}

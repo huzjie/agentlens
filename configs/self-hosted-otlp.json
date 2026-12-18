@@ -1,0 +1,16 @@
+{
+  "name": "self-hosted-otlp",
+  "description": "自建 OTLP 采集端预设：放宽 body 上限以适配自部署 Collector，保留 45 天，等级门槛 B。",
+  "semconv_repo": "open-telemetry/semantic-conventions-genai",
+  "semconv_version": "v0.1.0",
+  "content_policy": "drop",
+  "sampled": true,
+  "max_body_bytes": 33554432,
+  "price_table": "",
+  "retention_days": 45,
+  "grade_threshold": "B",
+  "extra": {
+    "owner": "infra",
+    "notes": "对接 otel-collector-contrib 的 otlphttp exporter，路径 /v1/traces。"
+  }
+}

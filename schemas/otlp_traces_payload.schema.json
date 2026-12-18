@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/huzjie/agentlens/schemas/otlp_traces_payload.schema.json",
+  "title": "OTLP JSON ExportTraceServiceRequest (subset)",
+  "description": "POST /v1/traces 的请求体形状。agentlens 的 decoder 同时容忍扁平数组与旧的 instrumentationLibrarySpans 字段。",
+  "type": "object",
+  "required": ["resourceSpans"],
+  "properties": {
+    "resourceSpans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["scopeSpans"],
+        "properties": {
+          "resource": {
+            "type": "object",
+            "properties": {
+              "attributes": {"type": "array"}
+            }
+          },
+          "scopeSpans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scope": {
+                  "type": "object",
+                  "properties": {
+                    "name": {"type": "string"},
+                    "version": {"type": "string"}
+                  }
+                },
+                "spans": {"type": "array", "items": {"$ref": "otlp_span.schema.json"}}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

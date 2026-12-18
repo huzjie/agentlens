@@ -1,0 +1,427 @@
+{
+  "corpus": "instrumentation-mistakes",
+  "version": 1,
+  "semconv": "open-telemetry/semantic-conventions-genai@v0.1.0",
+  "description": "埋点反例语料：每条给一份 span 属性和期望的评分区间/必须出现的问题类型，用于回归测试符合性引擎的扣分口径。",
+  "cases": [
+    {
+      "id": "ok-chat",
+      "note": "标准 chat span，属性齐全、名字与 Kind 都对，应拿到 A 级满分。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.response.model": "gpt-4o-2024-11-20",
+          "gen_ai.usage.input_tokens": 1200,
+          "gen_ai.usage.output_tokens": 300,
+          "gen_ai.response.finish_reasons": [
+            "stop"
+          ],
+          "gen_ai.response.id": "resp_01",
+          "gen_ai.conversation.id": "conv_01"
+        }
+      }
+    },
+    {
+      "id": "missing-operation-name",
+      "note": "只写 span 名没写 gen_ai.operation.name —— 现实中最高频的漏埋。",
+      "expect_grade": "C",
+      "expect_finding": "missing-required",
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o"
+        }
+      }
+    },
+    {
+      "id": "missing-provider-name",
+      "note": "漏了 gen_ai.provider.name。",
+      "expect_grade": "D",
+      "expect_finding": "missing-required",
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.response.model": "gpt-4o",
+          "gen_ai.usage.input_tokens": 100,
+          "gen_ai.usage.output_tokens": 50
+        }
+      }
+    },
+    {
+      "id": "missing-request-model",
+      "note": "漏了 gen_ai.request.model，成本无法归属到模型。",
+      "expect_grade": "D",
+      "expect_finding": "missing-required",
+      "span": {
+        "name": "chat unknown-model",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai"
+        }
+      }
+    },
+    {
+      "id": "deprecated-gen-ai-system",
+      "note": "用了已弃用的 gen_ai.system，同时缺 provider.name。",
+      "expect_finding": "missing-required",
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.system": "openai",
+          "gen_ai.request.model": "gpt-4o"
+        }
+      }
+    },
+    {
+      "id": "deprecated-cache-creation-key",
+      "note": "用了旧键 gen_ai.usage.cache_creation.input_tokens，应提示迁移到 cache_write。",
+      "expect_finding": "deprecated-key",
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.response.model": "gpt-4o",
+          "gen_ai.usage.input_tokens": 100,
+          "gen_ai.usage.output_tokens": 50,
+          "gen_ai.usage.cache_creation.input_tokens": 20
+        }
+      }
+    },
+    {
+      "id": "wrong-kind-server",
+      "note": "chat span 应为 client，埋成了 server。",
+      "expect_finding": "span-kind",
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "server",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.response.model": "gpt-4o",
+          "gen_ai.usage.input_tokens": 100,
+          "gen_ai.usage.output_tokens": 50
+        }
+      }
+    },
+    {
+      "id": "wrong-span-name",
+      "note": "span 名写成 HTTP 路由而不是 chat <model>。",
+      "expect_finding": "span-name",
+      "span": {
+        "name": "POST /v1/chat/completions",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.response.model": "gpt-4o",
+          "gen_ai.usage.input_tokens": 100,
+          "gen_ai.usage.output_tokens": 50
+        }
+      }
+    },
+    {
+      "id": "execute-tool-missing-tool-name",
+      "note": "工具 span 缺 gen_ai.tool.name，无法做工具错误聚类。",
+      "expect_grade": "D",
+      "expect_finding": "missing-required",
+      "span": {
+        "name": "execute_tool",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "execute_tool"
+        }
+      }
+    },
+    {
+      "id": "execute-tool-ok",
+      "note": "标准 execute_tool span。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "execute_tool search_docs",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "search_docs",
+          "gen_ai.tool.call.id": "call_01",
+          "gen_ai.tool.type": "function"
+        }
+      }
+    },
+    {
+      "id": "invoke-agent-missing-agent-name",
+      "note": "invoke_agent 缺 gen_ai.agent.name。",
+      "expect_grade": "D",
+      "expect_finding": "missing-required",
+      "span": {
+        "name": "invoke_agent",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "invoke_agent",
+          "gen_ai.conversation.id": "conv_01"
+        }
+      }
+    },
+    {
+      "id": "invoke-agent-ok",
+      "note": "标准 invoke_agent span，带 conversation.id 便于串联。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "invoke_agent planner",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "invoke_agent",
+          "gen_ai.agent.name": "planner",
+          "gen_ai.agent.id": "agent_01",
+          "gen_ai.agent.version": "1.2.0",
+          "gen_ai.conversation.id": "conv_01"
+        }
+      }
+    },
+    {
+      "id": "embeddings-missing-usage",
+      "note": "embeddings 缺 input_tokens，成本统计会漏。",
+      "expect_finding": "missing-recommended",
+      "span": {
+        "name": "embeddings text-embedding-3-small",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "embeddings",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "text-embedding-3-small"
+        }
+      }
+    },
+    {
+      "id": "retrieval-missing-data-source",
+      "note": "retrieval 缺 gen_ai.data_source.id。",
+      "expect_finding": "missing-recommended",
+      "span": {
+        "name": "retrieval",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "retrieval"
+        }
+      }
+    },
+    {
+      "id": "content-keys-opt-in",
+      "note": "带内容型属性（Opt-In），符合性评分不应因此扣分，但 scrubber 默认会处理。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.response.model": "gpt-4o",
+          "gen_ai.usage.input_tokens": 100,
+          "gen_ai.usage.output_tokens": 50,
+          "gen_ai.input.messages": "[{\"role\":\"user\",\"content\":\"secret plan\"}]",
+          "gen_ai.output.messages": "[{\"role\":\"assistant\",\"content\":\"ok\"}]",
+          "gen_ai.response.finish_reasons": [
+            "stop"
+          ],
+          "gen_ai.response.id": "resp_c",
+          "gen_ai.conversation.id": "conv_c"
+        }
+      }
+    },
+    {
+      "id": "reasoning-tokens-as-output",
+      "note": "reasoning 与 output 同时上报，成本计算不得把 reasoning 再加一遍。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "chat o3",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "o3",
+          "gen_ai.response.model": "o3",
+          "gen_ai.usage.input_tokens": 1000,
+          "gen_ai.usage.output_tokens": 800,
+          "gen_ai.usage.reasoning.output_tokens": 500,
+          "gen_ai.response.finish_reasons": [
+            "stop"
+          ],
+          "gen_ai.response.id": "resp_r",
+          "gen_ai.conversation.id": "conv_r"
+        }
+      }
+    },
+    {
+      "id": "unknown-operation",
+      "note": "操作名不在规范表里，只要求带 operation.name，评分不应误杀。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "custom_step",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "custom_step"
+        }
+      }
+    },
+    {
+      "id": "mcp-tool-span",
+      "note": "MCP 工具调用 span，带 mcp.method.name。",
+      "expect_finding": "missing-recommended",
+      "span": {
+        "name": "execute_tool read_file",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "read_file",
+          "mcp.method.name": "tools/call"
+        }
+      }
+    },
+    {
+      "id": "plan-span",
+      "note": "plan 操作，只要求 operation.name。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "plan planner",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "plan",
+          "gen_ai.agent.name": "planner"
+        }
+      }
+    },
+    {
+      "id": "workflow-span",
+      "note": "invoke_workflow 操作。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "invoke_workflow research",
+        "kind": "internal",
+        "attributes": {
+          "gen_ai.operation.name": "invoke_workflow",
+          "gen_ai.workflow.name": "research"
+        }
+      }
+    },
+    {
+      "id": "create-agent-ok",
+      "note": "create_agent 操作，Kind 为 client。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "create_agent planner",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "create_agent",
+          "gen_ai.agent.name": "planner",
+          "gen_ai.agent.id": "agent_01",
+          "gen_ai.provider.name": "openai"
+        }
+      }
+    },
+    {
+      "id": "text-completion-ok",
+      "note": "legacy text_completion 操作。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "text_completion gpt-3.5-turbo",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "text_completion",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-3.5-turbo",
+          "gen_ai.response.model": "gpt-3.5-turbo",
+          "gen_ai.usage.input_tokens": 20,
+          "gen_ai.usage.output_tokens": 10
+        }
+      }
+    },
+    {
+      "id": "generate-content-ok",
+      "note": "Gemini 风格的 generate_content 操作。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "generate_content gemini-2.5-flash",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "generate_content",
+          "gen_ai.provider.name": "gcp.gemini",
+          "gen_ai.request.model": "gemini-2.5-flash",
+          "gen_ai.response.model": "gemini-2.5-flash",
+          "gen_ai.usage.input_tokens": 200,
+          "gen_ai.usage.output_tokens": 80
+        }
+      }
+    },
+    {
+      "id": "bad-cache-exceeds-input",
+      "note": "cache_read 超过 input_tokens，成本计算应夹住并告警，而不是算出负成本。",
+      "expect_grade": "A",
+      "expect_min_score": 95,
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.response.model": "gpt-4o",
+          "gen_ai.usage.input_tokens": 100,
+          "gen_ai.usage.output_tokens": 20,
+          "gen_ai.usage.cache_read.input_tokens": 500,
+          "gen_ai.response.finish_reasons": [
+            "stop"
+          ],
+          "gen_ai.response.id": "resp_b",
+          "gen_ai.conversation.id": "conv_b"
+        }
+      }
+    },
+    {
+      "id": "missing-finish-reasons",
+      "note": "缺 finish_reasons，属于 Recommended 级，扣 8 分后仍应是 B 级以上。",
+      "expect_finding": "missing-recommended",
+      "span": {
+        "name": "chat gpt-4o",
+        "kind": "client",
+        "attributes": {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "openai",
+          "gen_ai.request.model": "gpt-4o",
+          "gen_ai.response.model": "gpt-4o",
+          "gen_ai.usage.input_tokens": 100,
+          "gen_ai.usage.output_tokens": 50,
+          "gen_ai.response.id": "resp_02",
+          "gen_ai.conversation.id": "conv_02"
+        }
+      }
+    }
+  ]
+}

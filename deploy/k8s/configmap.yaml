@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentlens-config
+data:
+  AGENTLENS_DB: /data/agentlens.db
+  AGENTLENS_PRESET: default
+  AGENTLENS_MAX_BODY_BYTES: "8388608"

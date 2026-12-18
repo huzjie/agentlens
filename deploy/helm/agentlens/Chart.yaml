@@ -1,0 +1,9 @@
+apiVersion: v2
+name: agentlens
+description: AgentLens — OpenTelemetry GenAI semantic conventions conformance, costing and attribution toolkit
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+home: https://github.com/huzjie/agentlens
+sources:
+  - https://github.com/huzjie/agentlens

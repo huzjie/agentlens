@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/huzjie/agentlens/schemas/trace_report.schema.json",
+  "title": "AgentLens trace report",
+  "description": "CLI `report --json` 与 HTTP /api/trace/<id> 的返回形状。",
+  "type": "object",
+  "required": ["trace_id", "spans", "cost", "grade", "anomalies"],
+  "properties": {
+    "trace_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "spans": {"type": "integer", "minimum": 0},
+    "duration_ms": {"type": "number", "minimum": 0},
+    "cost": {
+      "type": "object",
+      "properties": {
+        "total": {"type": "number"},
+        "calls": {"type": "integer"},
+        "by_model": {"type": "object"},
+        "notes": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "grade": {
+      "type": "object",
+      "properties": {
+        "average": {"type": "number"},
+        "grade": {"type": "string", "enum": ["A", "B", "C", "D"]},
+        "total": {"type": "integer"}
+      }
+    },
+    "anomalies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {"type": "string"},
+          "detail": {"type": "string"}
+        }
+      }
+    }
+  }
+}

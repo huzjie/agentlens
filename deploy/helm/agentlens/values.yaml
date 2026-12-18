@@ -1,0 +1,28 @@
+replicaCount: 1
+
+image:
+  repository: agentlens
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  otlpPort: 4317
+  viewerPort: 8787
+
+config:
+  dbPath: /data/agentlens.db
+  maxBodyBytes: "8388608"
+  preset: default
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+persistence:
+  enabled: false
+  size: 1Gi

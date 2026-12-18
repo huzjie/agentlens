@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentlens"
+version = "1.0.0"
+description = "Conformance, costing and attribution for OpenTelemetry GenAI semantic conventions"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "AgentLens contributors" }]
+keywords = ["opentelemetry", "genai", "observability", "tracing", "mcp", "cost"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: System :: Monitoring",
+]
+dependencies = []
+
+[project.scripts]
+agentlens = "agentlens.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/huzjie/agentlens"
+Repository = "https://github.com/huzjie/agentlens"
+
+[tool.setuptools.packages.find]
+include = ["agentlens*"]

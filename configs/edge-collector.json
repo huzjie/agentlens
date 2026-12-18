@@ -1,0 +1,16 @@
+{
+  "name": "edge-collector",
+  "description": "边缘采集预设：内容哈希化、body 上限降到 1MB、仅保留 3 天，适配资源受限的边缘节点。",
+  "semconv_repo": "open-telemetry/semantic-conventions-genai",
+  "semconv_version": "v0.1.0",
+  "content_policy": "hash",
+  "sampled": true,
+  "max_body_bytes": 1048576,
+  "price_table": "",
+  "retention_days": 3,
+  "grade_threshold": "C",
+  "extra": {
+    "owner": "edge",
+    "notes": "边缘节点磁盘紧张，超限 body 直接 413，由上游重试或降级。"
+  }
+}

@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "agentlens.fullname" . }}
+  labels:
+    app: {{ include "agentlens.name" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "agentlens.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "agentlens.name" . }}
+    spec:
+      containers:
+        - name: agentlens
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: otlp
+              containerPort: {{ .Values.service.otlpPort }}
+            - name: viewer
+              containerPort: {{ .Values.service.viewerPort }}
+          env:
+            - name: AGENTLENS_DB
+              value: {{ .Values.config.dbPath | quote }}
+            - name: AGENTLENS_MAX_BODY_BYTES
+              value: {{ .Values.config.maxBodyBytes | quote }}
+          resources:
+{{ toYaml .Values.resources | indent 12 }}

@@ -1,0 +1,16 @@
+{
+  "name": "dev-debug",
+  "description": "本地调试预设：允许内容属性原文进入 trace（allow），便于复现 prompt 相关问题；不要在生产环境使用。",
+  "semconv_repo": "open-telemetry/semantic-conventions-genai",
+  "semconv_version": "v0.1.0",
+  "content_policy": "allow",
+  "sampled": false,
+  "max_body_bytes": 16777216,
+  "price_table": "",
+  "retention_days": 7,
+  "grade_threshold": "C",
+  "extra": {
+    "owner": "developer",
+    "notes": "仅开发机使用；进入生产前必须切回 drop/hash。"
+  }
+}

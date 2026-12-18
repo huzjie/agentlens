@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agentlens
+  labels:
+    app: agentlens
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agentlens
+  template:
+    metadata:
+      labels:
+        app: agentlens
+    spec:
+      containers:
+        - name: agentlens
+          image: agentlens:1.0.0
+          ports:
+            - containerPort: 4317
+              name: otlp
+            - containerPort: 8787
+              name: viewer
+          envFrom:
+            - configMapRef:
+                name: agentlens-config
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8787
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8787
+            initialDelaySeconds: 15
+            periodSeconds: 60
+      volumes:
+        - name: data
+          emptyDir: {}

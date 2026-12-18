@@ -1,0 +1,16 @@
+{
+  "name": "ci-smoke",
+  "description": "CI 冒烟预设：短保留期、最小等级 C、允许内容以便单测断言 prompt 文本；只在流水线中使用。",
+  "semconv_repo": "open-telemetry/semantic-conventions-genai",
+  "semconv_version": "v0.1.0",
+  "content_policy": "allow",
+  "sampled": false,
+  "max_body_bytes": 1048576,
+  "price_table": "",
+  "retention_days": 1,
+  "grade_threshold": "C",
+  "extra": {
+    "owner": "ci",
+    "notes": "配合 scripts/verify_all.py --fast 使用，不对外发布。"
+  }
+}

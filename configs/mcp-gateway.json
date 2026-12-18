@@ -1,0 +1,16 @@
+{
+  "name": "mcp-gateway",
+  "description": "MCP 网关预设：面向 SEP-414 的 _meta 透传场景，强调 traceparent 注入与工具调用观测，不落任何内容。",
+  "semconv_repo": "open-telemetry/semantic-conventions-genai",
+  "semconv_version": "v0.1.0",
+  "content_policy": "drop",
+  "sampled": true,
+  "max_body_bytes": 8388608,
+  "price_table": "",
+  "retention_days": 14,
+  "grade_threshold": "B",
+  "extra": {
+    "owner": "mcp-platform",
+    "notes": "配合 McpStdioBridge 使用；traceparent 必须写在 params._meta，键名不带 DNS 前缀。"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/huzjie/agentlens/schemas/otlp_span.schema.json",
+  "title": "OTLP JSON Span (GenAI subset)",
+  "description": "agentlens 接受的最小 OTLP/HTTP JSON span 形状。注意 OTLP JSON 的字段是 camelCase，traceId/spanId 是十六进制字符串，纳秒时间戳是 uint64 字符串。",
+  "type": "object",
+  "required": ["traceId", "spanId", "name"],
+  "properties": {
+    "traceId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "description": "32 位小写十六进制；全零非法。"
+    },
+    "spanId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "16 位小写十六进制；全零非法。"
+    },
+    "parentSpanId": {
+      "type": ["string", "null"],
+      "pattern": "^([0-9a-f]{16})?$",
+      "description": "根 span 省略、为空字符串或全零（OTLP 编码时两者等价）。"
+    },
+    "name": {"type": "string", "minLength": 1},
+    "kind": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5,
+      "description": "0=UNSPECIFIED 1=INTERNAL 2=SERVER 3=CLIENT 4=PRODUCER 5=CONSUMER"
+    },
+    "startTimeUnixNano": {"type": "string", "pattern": "^[0-9]+$"},
+    "endTimeUnixNano": {"type": "string", "pattern": "^[0-9]+$"},
+    "status": {
+      "type": "object",
+      "properties": {
+        "code": {"type": "integer", "minimum": 0, "maximum": 2},
+        "message": {"type": "string"}
+      }
+    },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "value"],
+        "properties": {
+          "key": {"type": "string"},
+          "value": {
+            "type": "object",
+            "description": "OTLP AnyValue：stringValue/boolValue/intValue/doubleValue/arrayValue/kvlistValue",
+            "properties": {
+              "stringValue": {"type": "string"},
+              "boolValue": {"type": "boolean"},
+              "intValue": {"type": ["string", "integer"]},
+              "doubleValue": {"type": "number"},
+              "arrayValue": {"type": "object"},
+              "kvlistValue": {"type": "object"}
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string"},
+          "timeUnixNano": {"type": "string"},
+          "attributes": {"type": "array"}
+        }
+      }
+    }
+  }
+}

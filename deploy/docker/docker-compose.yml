@@ -1,0 +1,19 @@
+services:
+  agentlens:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: agentlens:1.0.0
+    ports:
+      - "4317:4317"
+      - "8787:8787"
+    volumes:
+      - ./data:/data
+    environment:
+      AGENTLENS_DB: /data/agentlens.db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8787/health',timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
