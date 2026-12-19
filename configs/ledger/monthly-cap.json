@@ -1,0 +1,6 @@
+{
+  "name": "monthly-cap",
+  "period": null,
+  "cap": 50,
+  "note": "月度预算上限 50 美元，超出即闸门失败"
+}

@@ -28,6 +28,7 @@ LAYER_OF = {
     "collector": 2,
     "store": 2,
     "analytics": 3,
+    "ledger": 3,
     "mcp": 4,
     "exporters": 4,
     "http": 4,
@@ -42,6 +43,9 @@ LAYER_OF = {
 ALLOWED_EXCEPTIONS = {
     # cli 需要调用 evals 跑 doctor
     ("cli", "evals"),
+    # ledger 是审计层：只允许依赖 contract(0) 与相邻的 analytics(3)，
+    # 因为它要能独立于 semconv/collector/store 单独跑（账本不依赖埋点解析）
+    ("ledger", "analytics"),
     # presets 只读 configs，无内部依赖
 }
 
@@ -60,6 +64,11 @@ def _iter_modules():
                 full = os.path.join(base, name)
                 rel = os.path.relpath(full, PKG)
                 yield rel, full
+
+
+def _module_reachable_from(area: str) -> bool:
+    """该层是否有模块级可达的依赖入口（用于 detection 而非强约束）。"""
+    return area in LAYER_OF
 
 
 def check() -> list:

@@ -1,99 +1,59 @@
 {
   "name": "agentlens",
-  "title": "AgentLens: Conformance, Costing and Attribution for OpenTelemetry GenAI Semantic Conventions",
-  "title_zh": "按 OpenTelemetry GenAI 语义约定验收你的 AI Agent 埋点：评分、算账、归因，一条命令",
-  "date": "2026-12-18",
+  "title": "AgentLens: Cost-Audit Ledger for AI Agent Traces",
+  "title_zh": "把 AI Agent 的成本做成一本能验的账：哈希链、锁文件、对账，一条命令",
+  "date": "2026-12-19",
   "project_dir": "projects/agentlens",
   "module": "agentlens",
-  "summary": "把 AI Agent 的链路（trace）变成可读、可算、可评分、可归因的一张图。接收 OTLP JSON（也吃扁平数组/旧 instrumentationLibrarySpans/JSONL），落进 SQLite，算出 token 成本、延迟分位、异常与瓶颈归因，再按 OpenTelemetry GenAI 语义约定给每条 span 打分（A/B/C/D）。纯标准库零依赖：74 项 doctor 自检全绿、189 条单测全过、16 个可跑示例、8 份配置预设、40 条埋点反例语料、4 个 JSON Schema、12 篇 ADR、7 道 AST 门禁。",
-  "topics": [
-    "ai",
-    "agent",
-    "opentelemetry",
-    "genai-semconv",
-    "observability",
-    "tracing",
-    "otlp",
-    "mcp",
-    "semantic-conventions",
-    "cost-attribution",
-    "sqlite",
-    "zero-dependency",
-    "python"
-  ],
-  "hotspot": "2026-11 起，OpenTelemetry GenAI 语义约定从主仓迁到独立仓库 semantic-conventions-genai（v0.1.0 于 2026-11-21 发布），gen_ai.system 改名 gen_ai.provider.name、cache_creation.input_tokens 改名 cache_write.input_tokens；MCP 2026-07-28 规范也加入了 SEP-414（traceparent 走 JSON-RPC 的 params._meta）。规范还在 Development，埋错的方式却已经稳定：漏 operation.name、用弃用键、Kind 填错、把 prompt 原文直接打进属性",
-  "positioning": "不复述「可观测性很重要」。这条路上真正难的是把「验收」做成能打分的尺子：一条 span 到底缺什么、扣多少分、先修哪三条；成本怎么算才不被「缓存是输入子集」「reasoning 是 output 子集」坑；一条 200 个 span 的 trace 谁最慢（self time 只减直接子 span，否则减出负数）；以及孤儿 span 为什么不挂到根上（挂上去就把断链伪装成正常，评分永远发现不了）。AgentLens 把这些口径写死在代码里、用 40 条反例语料锁住，改一处就会红。",
-  "stack": "纯 Python 3.9+ 零依赖 / 146 文件 / 85 个 py 文件 / 8587 行代码 / 189 条单测 / 74 项 doctor 自检 / 8 份预设 / 40 条语料反例 / 4 个 JSON Schema / 12 篇 ADR / 16 个可跑示例 / 7 个门禁与运维工具 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions / 8 道门禁",
+  "summary": "AgentLens 的账本层（agentlens ledger）：把 AI 成本从「报表字段」升级成「可复验的账目记录」。接收 OTLP JSON / JSONL 的 span，按 Decimal 单价算出每一笔账，关进带哈希链的 JSONL 账本（只增不改），用周期锁文件冻住「这期账是用哪版价目表算的」，再跟云厂商账单做四类差异对账。22 个模块、21 个子命令、17 项账本自检、87 条账本单测、7 篇 ADR；纯标准库零依赖，账本只依赖 contract 层，一台只有 JSONL 的机器也能验账。",
+  "topics": ["ai", "agent", "opentelemetry", "genai-semconv", "cost-accounting", "finops", "hash-chain", "audit", "reconciliation", "ledger", "zero-dependency", "python"],
+  "hotspot": "2026-11 起，OpenTelemetry GenAI 语义约定迁到独立仓库 semantic-conventions-genai（v0.1.0），用量字段改名、缓存与 reasoning 变成子集口径；与此同时 FinOps 的 FOCUS 规范在把 AI 推理成本纳入统一账单模型。规范在变，但「钱算错」的方式一直很稳定：模型名归一失败 → 成本静默变 0；缓存 token 被当成额外输入 → 重复计费；未知模型按 0 算 → 报表看起来完整；对账对不上却说不清是哪一类差异。",
+  "positioning": "不复述「AI 成本要可观测」。这条路上真正的硬问题有三个：一，钱要用 Decimal 且序列化成字符串（float 下 0.1+0.2 != 0.3，几千条 span 之后差 1 分钱）；二，模型名有十几种写法（厂商前缀/日期后缀/@），归一之后才能命中价目表，命中不了必须返回 None 而不是 0；三，账本要能自证——哈希链让「改一个字节」必被发现，周期锁让「换了价目表」必被看见，对账把差异分成四类而不是一个布尔值。AgentLens 把这些口径写死在代码里，用 17 项自检 + 87 条单测 + 10 个可跑示例锁住。",
+  "stack": "纯 Python 3.9+ 零依赖 / 207 文件 / 104 个 py 模块（含 22 个 ledger 模块）/ 13700 行代码 / 276 条单测 / 74 项 doctor + 17 项账本自检 / 8 份预设 + 6 份账本预设 / 40 条语料反例 / 4 个 JSON Schema / 19 篇 ADR / 26 个可跑示例 / 8 个门禁工具 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions",
   "verify": {
-    "tests": [
-      "-m",
-      "unittest",
-      "discover",
-      "-s",
-      "tests",
-      "-q"
-    ],
-    "doctor": [
-      "-m",
-      "agentlens",
-      "doctor"
-    ],
+    "tests": ["-m", "unittest", "discover", "-s", "tests", "-q"],
+    "doctor": ["-m", "agentlens", "doctor"],
     "examples_dir": "examples",
     "extra": [
-      [
-        "tools/check_deps.py"
-      ],
-      [
-        "tools/check_layers.py"
-      ],
-      [
-        "tools/check_presets.py"
-      ],
-      [
-        "tools/check_schema.py"
-      ],
-      [
-        "tools/check_corpus.py"
-      ],
-      [
-        "tools/check_claims.py"
-      ],
-      [
-        "tools/healthcheck.py"
-      ],
-      [
-        "scripts/verify_all.py",
-        "--fast"
-      ]
+      ["tools/check_deps.py"],
+      ["tools/check_layers.py"],
+      ["tools/check_presets.py"],
+      ["tools/check_schema.py"],
+      ["tools/check_corpus.py"],
+      ["tools/check_claims.py"],
+      ["tools/check_ledger_doc.py"],
+      ["-m", "agentlens.ledger.checks"],
+      ["tools/healthcheck.py"],
+      ["scripts/verify_all.py", "--fast"]
     ]
   },
-  "commit_message": "feat: agentlens 1.0 —— OpenTelemetry GenAI 语义约定的符合性校验 / 成本分析 / 归因工具链",
+  "commit_message": "feat: agentlens 1.1 —— 成本审计账本（哈希链 / 锁文件 / 对账 / 审计 / 21 个子命令）",
   "capabilities": [
-    "🎯 **符合性评分（100 分制，A/B/C/D）**：缺一个 Required 扣 25、缺 Recommended 扣 8、span 名不符 SHOULD 扣 6、Kind 不符扣 4、用弃用键扣 3；trace 级取加权平均（根 span 权重 3，其余 1）。`grade_spans` 直接给「最该先修的三条」`worst`。规范仍是 Development，键名集中在 `semconv/attributes.py` 的 `A` 类，改规范只改一处",
-    "💰 **成本三口径写死**：cache_read / cache_write 是 input 的子集（不是额外输入）、reasoning 是 output 子集（不再加一遍）、未知模型返回 `None` 而不是 `0`（返回 0 会让报表「看起来完整」实为漏算）；缓存 token 超过总输入时按比例夹住并记 note，不会算出负成本；价目表可用 JSON 覆盖合同价",
-    "🧵 **延迟与 self time**：最近秩分位数（p50/p90/p95/p99）；self time 只减**直接**子 span 的时长 —— 减全部后代会把孙 span 的时间扣两遍，算出负数",
-    "🚨 **异常与归因**：重试风暴（同一工具连续失败 ≥ 阈值）、无进展循环（同一 prompt/工具序列重复）、工具错误聚类、慢 span、瓶颈归因（最贵操作 / 最慢操作 / 未知模型），最后生成可贴工单的 Markdown 报告卡",
-    "🔗 **MCP SEP-414 透传 + stdio 观察桥**：traceparent/tracestate/baggage 写在 JSON-RPC 的 `params._meta`，键名不加 DNS 前缀；桥不改语义、原样转发、stdout 只有协议帧（日志走 stderr）；JSON-RPC 错误码映射成低基数 error.type（-32601→method_not_found）；服务端另有 `McpOtelRecorder` 从 `_meta` 取调用方上下文",
-    "🧩 **OTLP JSON 边界处理**：camelCase 键、traceId 是 32 位十六进制字符串、纳秒是 uint64 字符串、kind 整数枚举、status.code 0/1/2；解码同时容忍扁平数组与旧的 `instrumentationLibrarySpans`；编解码往返保留 scope 与 resource（scope 缺省取 span 自己的，否则往返丢字段）",
-    "🗄️ **SQLite + 版本化迁移 + 幂等去重**：`PRAGMA user_version` 两版迁移；去重键是整条 span 的 canonical digest（不是 trace_id+span_id）—— 同一 span 补报更多属性时应当 UPDATE 而不是静默丢弃；`imports` 表记录来源与时间",
-    "🛡️ **内容脱敏与防注入**：`ContentScrubber` 三策略 drop/hash/allow（默认 drop），5 个内容型属性单独统计「泄露了多少条」；看板所有值 `html.escape`、trace_id 严格 `^[0-9a-f]{32}$` 否则 400；接收端超限先读完 body 再回 413（Windows 不 Read 会 WinError 10053）",
-    "🧱 **分层由 AST 门禁卡死**：`contract(0) → semconv(1) → collector/store(2) → analytics(3) → mcp/exporters/http/sdk(4) → cli(5)`，evals 是旁路层（生产代码不得引用）；`tools/check_layers.py` 与 `tools/check_deps.py` 都规定「扫到 0 条 import → FAIL」—— 静默失效的检查器是负资产",
-    "🩺 **74 项 doctor 走注册表不是 if 链**：9 组 g_contract / g_semconv / g_collector / g_store / g_analytics / g_mcp / g_export / g_http / g_sdk，每条都真跑一遍（真写库、真起服务、真编码解码）；注册表空即 raise",
-    "📚 **语料驱动回归**：`corpora/*.json` 40 条埋点反例（缺 operation.name、弃用键、Kind 错、span 名不符、cache 超 input、未知操作…），每条写死 expect_grade / expect_min_score / expect_finding，`tools/check_corpus.py` 一跑就知道扣分口径有没有漂移",
-    "✅ **一条命令跑完 8 道门禁**：`python scripts/verify_all.py --fast` 跑 189 单测 + 74 自检 + 零依赖 + 分层 + 8 份预设 + 4 个 Schema + 40 条语料 + 文档口径，全绿约 15s"
+    "💰 **Decimal 金额 + 字符串序列化**：账本层所有金额用 `Decimal`、6 位小数、`ROUND_HALF_UP`，出 JSON 用字符串 `\"1.234567\"` —— JSON number 到别的语言又变回 float。`amount_str(0.1+0.2) == \"0.300000\"` 由单测锁死（ADR-0013）",
+    "🔍 **模型名归一 + 三级匹配**：`Anthropic/Claude-Sonnet-4@20250514` → `claude-sonnet-4`（去厂商前缀 / 日期后缀 / `@:_` 折叠）；价目查询按 精确 → 基线 → **尾部通配** 三档；未知模型返回 `None` 而不是 0，并带 `reason` 进 rejected（ADR-0014）",
+    "🔗 **哈希链账本（只增不改）**：一条记录 = 一个周期，`digest = sha256(canonical(记录去掉 digest))`，第 n 条 `prev` = 第 n-1 条 digest，首条 prev 全 0。改一个金额 → `verify` 立刻报「内容被改过」；删一条 → 报断号（ADR-0015）",
+    "🔐 **周期锁 + 规则指纹**：`cost.lock.json` 带 `ledger_head`（绑住链头）与 `rules_digest`（价目表指纹）；手改总额验不过，换价目表旧锁「规则不一致」；`diff` 给出 entries/total/models 变化（ADR-0016）",
+    "⚖️ **对账四类差异 + 双容差**：matched / mismatch / missing_right / missing_left；容差两条任一满足（1 微美元 或 0.5%），都要求可传参；`alignment_rate` 给 CI 当阈值；`top_diffs` 可改按「比例」排序（ADR-0017）",
+    "🚨 **审计规则 + 钱包防线**：R-WINDOW（超上下文窗口）/ R-BLOWOUT（单 span 爆单）/ R-SPIKE（单 trace 离群）/ R-NO-USAGE（有耗时无 token）/ R-UNKNOWN（未知模型，error）；`gate` 按钱包上限 / 一致率 / 新鲜度返回退出码 2/3/4（ADR-0018）",
+    "🧮 **审计估值只出区间、绝不入账**：无 token 的 span 按 50/90/150 token/s 三档给 `[low, high]`，只进报告脚注；未知模型估不出来返回 None",
+    "📈 **趋势 / 矩阵**：按日聚合、补缺口（gap 标记，不拿 0 充数）、环比（分母 0 → None）、移动平均；`matrix` 给「周期 × 维度」透视 + 相邻期 delta",
+    "📤 **三种导出**：CSV（BOM，Excel 能开）/ FOCUS 风格行（BilledCost / ConsumedQuantity / ChargeCategory）/ JSON（保持 entry 原形状）",
+    "₍₎ **缓存 ROI**：宁可给出「省多少 + 盈亏平衡点 N* = cache_write / (input − cache_read)」；gpt-4o 10 万 token × 100 次 = 省 $12.3750，第 2 次调用起回本",
+    "⚡ **一站式 flow**：一份 span JSON 进去，出来 ledger.jsonl / cost.lock.json / entries.csv / entries.json / report.md / audit.json / flow_summary.json；同 period 再跑幂等不重复关账",
+    "🏗️ **22 个模块 + 17 项自检 + 10 个示例**：`agentlens/ledger/` 只依赖 contract 层（层号 3，AST 门禁校验方向）；`ledger doctor` 17/17；`examples/17~26` 覆盖钱/链/对账/锁/趋势/审计/导出/缓存/估值/flow"
   ],
   "implementation_notes": [
-    "**Span 用位置参数构造一定会踩坑。** 13 个字段里第 8 个 `status_code` 最容易被漏掉，于是 `status_message` 收到一个 dict，错误在很远的地方才炸（我们真实遇到：`status_message` 变成了 `{'gen_ai...'}`）。修法两件套：`kind`/`status_code` 声明为 Optional 并在 `__post_init__` 归一化（也接受字符串），以及**所有单测与示例一律关键字参数**（ADR-0002）。",
-    "**traceparent 的严格度要分层。** `version=00` 必须恰好 4 段，否则非法；但 `version>00` 规范允许追加字段，解析器**必须容忍**。一开始写成「段数 != 4 一律拒绝」，把未来版本的合法值也拒了（doctor 的用例第 7 条挂了）。顺序改成：先取 version → 校验 2 位 hex → 禁 ff → 只在 version==00 时要求恰好 4 段（ADR-0003）。",
-    "**缓存的账：`cache_read` 是 input 的子集，`reasoning` 是 output 子集。** 直抄厂商字段（Anthropic 把未缓存 input / cache_read / cache_write 分开报）会让总输入被重复计入；把 reasoning 再加到 output 上会让输出翻倍。计算式写死：`(input - cache_read - cache_write) * 全价 + cache_read * 折扣价 + cache_write * 写入价 + output * 输出价`；脏数据（cache 超过总输入）按比例夹住并记 note，绝不产出负成本（ADR-0005）。",
-    "**未知模型必须返回 None，不是 0。** 返回 0 最省事，但报表会「看起来完整」而实际漏掉新模型的钱 —— 这就是为什么要 `compute_cost` 返回 `Optional[float]` + notes。同理 `trace_cost` 在 `span_cost` 拿到 None 时**必须先 extend notes 再 continue**，否则「未知模型」的提示会随 continue 一起丢掉（这轮单测就是这么暴露的）。",
-    "**成本只统计模型类操作。** 早期实现遍历所有 span，谁带 usage 就按模型调用算，demo 的 8 条 span 被算成 `calls=4`（把 `invoke_agent` 与 `execute_tool` 也算进去了），doctor 的 `trace_cost_sums_model_spans` 直接失败。现在只处理 chat / text_completion / generate_content，白名单放 `cost.py` 顶部一处（ADR-0006）。",
-    "**孤儿 span 不挂到根上。** 「找不到父就挂根」最省事，但那样断链（parent_span_id 写错/父 span 被采样丢掉）会伪装成正常，评分永远发现不了。`build_hierarchy` 保留孤儿为独立子树，`trace.root` 只认 parent_span_id 为空/全零的那条；顺带修了 self_time —— 如果孤儿被挂到根，根的 self time 会算错（ADR-0007）。",
-    "**超限 413 之前必须先把 body 读完。** 客户端还在写 body 时服务端已 `Connection: close` + 413，Windows 上客户端报 `WinError 10053`。`_read_body` 无论是否超限都先读完再判定，响应带 `Connection: close`；这条同时解释了为什么 `edge-collector` 预设把上限降到 1MB、`self-hosted-otlp` 放到 32MB（ADR-0008）。",
-    "**去重键是 canonical digest，不是 (trace_id, span_id)。** 同一 span 常常「第一次只有基础属性、第二次补上 token 数」，按 id 去重会把补全的数据静默丢掉（成本永远是 0）。现在：digest 相同计 duplicate、digest 变了但 id 已存在就 UPDATE（仍是一行）；`insert_spans` 返回 (新增, 重复)（ADR-0009）。",
-    "**encode_payload 的 scope 缺省要取 span 自己的。** 早期默认 `scope='agentlens'`，「decode → encode → decode」之后 scope 全变成 agentlens，`encode_then_decode_preserves_span` 直接报 `scope 'test' != 'agentlens'`。改成空串时取 span 自带的 scope（ADR-0010）。",
-    "**不信任入参里的 id 与 HTML。** 看板 `/api/trace/<id>` 只接受 `^[0-9a-f]{32}$`，其它一律 400；拼进 HTML 的值全部 `html.escape`；看板不提供写接口（ADR-0011）。",
-    "**零第三方依赖是能当门禁用的。** `tools/check_deps.py` 用 AST 扫 `agentlens/**/*.py` 的 import，凡不在允许列表的顶层模块一律 FAIL；`check_layers.py` 同理规定「扫到 0 条 import → FAIL」—— sandweave 那次的教训：一个静默失效的检查器比没有更糟（ADR-0012）。CI 里不需要 pip install，git clone 完就能跑。",
-    "**评分权重要能被反例锁住。** 25/8/6/4/3 这五个数字不是拍脑袋：25 要大到「缺一个 Required 就跌到 C 以下」，8 要小到「6 个 Recommended 全缺也还能看出是 D」。改任何一个数，`corpora/` 的 40 条反例（每条写死 expect_grade / expect_min_score / expect_finding）立刻报红（ADR-0004）。"
+    "**单位换算写错 1000 倍比写错 2 倍更难看出来。** 估值的输出速度最初写成 `SPEED_KTPS = {\"low\": 0.05}`（k-token/ms），0.05 k-token/ms = 50,000 token/s —— 2 秒的 gpt-4o 调用被估成 $1.0（真实约 $0.001）。数字落在「看着像真的」量级里，所以很难被发现。修法：档位名直接写单位（`SPEED_TPS` = token/s），并在 ADR-0018 把错误写法留作反面教材。",
+    "**哈希链的 digest 必须排除自己再算。** `payload = {k: v for k, v in record.items() if k != \"digest\"}` —— 这是最经典的自洽陷阱：如果 digest 把自己算进去，写完摘要内容就变了，验链永远 False。同理 canonical JSON 要排序键 + 无空格 + ensure_ascii=False，否则同一份内容在两个进程里哈希不同（ADR-0015）。",
+    "**未知模型返回 None 而不是 0。** 0 会让报表「看起来完整」，实际漏算，而且永远不会被发现。未知模型一路冒泡到 `rejected`（带 reason），`audit` 再报 `R-UNKNOWN` error。这一条与「模型名归一」是同一条链：不归一 → 找不到价 → 成本 0（ADR-0014）。",
+    "**对账的匹配键是 trace_id，不是 span_id。** 同一 trace 多条 entry 先求和再比 —— span 粒度会在重试时重复计数，把「重试 3 次」变成「对不上账」。差异分四类而不是一个布尔值：`mismatch` 是 error，`missing_*` 是 warn，否则流水线只会告诉你「不对」不告诉你「哪类不对」（ADR-0017）。",
+    "**锁的粒度是周期不是单条。** 一条条锁会让锁文件变成账本副本；按周期锁才能回答「这个月是用哪版价目表算的」。`rules_digest` 覆盖价目表全量 + 规则种子 —— 换价目表后旧锁「规则不一致」是**特意的**提醒，不是 bug（ADR-0016）。",
+    "**`export_json` 摊平字段后 `normalize` 读不到 cost → 汇总全 0。** 最早导出用 CSV 那种列名（`cost_usd`），再喂回 `normalize` 就找不到 `cost`，汇总静默变 0。修法：导出的 JSON 保持 entry 原形状（`usage` 嵌套、`cost` 字段），导回去还能算（已写进 export.py 的 docstring）。",
+    "**argparse 的全局 flag 写在子命令后面会报 unrecognized。** `ledger close ... --json` 一开始直接报错。修法：父 parser 与每个子 parser 都注册（`parents=[common]`），于是 `--json/--prices/--price` 写在子命令前后都认；主 CLI 再捕获 `SystemExit` 透传退出码。",
+    "**ledger 必须是独立层。** 账本要能在一台只有 JSONL 的机器上验，所以 `ledger` 只 import `contract`（层号 3），不 import semconv/collector/store。`tools/check_layers.py` 用 AST 校验方向，并保留「扫到 0 条 import 就 FAIL」的防沉默检查器机制（ADR-0019）。",
+    "**「报告里不做计算」是有意的。** `report.py` 的数字全部来自 `summary`/`trend`/`totals`，报告层只拼字符串 —— 这样报告里的数字与单测验证的数字永远是同一套代码算出来的，报告不会成为唯一一个没人能验证的地方。",
+    "**给规则引擎写语料，不要给正则写单测。** 账本层的三条铁律（未知模型 None / cache 是 input 子集 / reasoning 是 output 子集）都先写成 `checks.py` 的检查项，再由示例跑出来 —— 示例即语料：10 个 `examples/17~26` 每个都断言一个具体数字，比单测更早暴露出「单位的坑」。",
+    "**时间一律 UTC 日字符串。** 账本要跨机器可复现：`day_of(ts)` 用 `datetime.fromtimestamp(ts, tz=timezone.utc)`，不用本地时区；锁文件 `sealed_at` 也是 UTC ISO 串（`YYYY-MM-DDTHH:MM:SSZ`）。",
+    "**估值与账本是两套东西。** `valuation.value_spans` 的输出永远不写进 `ledger.jsonl` —— 账本里每条账目都必须可证伪。报告脚注里给区间，账本里给确定数（ADR-0018）。"
   ]
 }

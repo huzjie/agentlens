@@ -1,0 +1,7 @@
+{
+  "name": "ci-gate",
+  "period": null,
+  "min_alignment": 0.95,
+  "cap": 5,
+  "note": "CI 门禁：对账一致率 >=95% 且单期 <=5 美元"
+}

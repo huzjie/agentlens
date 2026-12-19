@@ -1,0 +1,6 @@
+{
+  "name": "prepaid-po",
+  "period": null,
+  "cap": 2000,
+  "note": "预付费采购单：季度额度 2000 美元"
+}

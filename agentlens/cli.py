@@ -17,6 +17,7 @@
   view      只看板
   doctor    自检套件（注册表驱动）
   demo      造一条富示例 trace 并落库（--view 起看板）
+  ledger    成本审计账本（close / verify / reconcile / lock / trend / export …）
   version   版本
 """
 from __future__ import annotations
@@ -541,9 +542,30 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--view", action="store_true")
     p.set_defaults(func=cmd_demo)
 
+    p = sub.add_parser("ledger", help="成本审计账本（子命令见 python -m agentlens ledger -h）",
+                       add_help=False)
+    p.add_argument("ledger_args", nargs=argparse.REMAINDER,
+                   help="ledger 子命令及其参数")
+    p.set_defaults(func=cmd_ledger)
+
     p = sub.add_parser("version", help="版本")
     p.set_defaults(func=cmd_version)
     return ap
+
+
+def cmd_ledger(args) -> int:
+    """把 `ledger ...` 整段转交给 ledger 自己的解析器。
+
+    为什么不把 ledger 的子命令平铺进主 parser：两边的 `cost` / `report`
+    / `audit` 同名不同参，合在一起会互相抢 flag。分仓入口最省心。
+    """
+    from .ledger import cli as ledger_cli
+
+    argv = list(getattr(args, "ledger_args", []) or [])
+    if not argv or argv[0] in ("-h", "--help", "help"):
+        ledger_cli.build_parser().print_help()
+        return 0
+    return int(ledger_cli.main(argv) or 0)
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -560,6 +582,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         return int(args.func(args) or 0)
     except BrokenPipeError:
         return 0
+    except SystemExit as exc:
+        # 子命令（如 `ledger`）自己解析参数时可能 SystemExit(0/2)，透传退出码
+        code = exc.code
+        return code if isinstance(code, int) else (0 if code in (None, "") else 1)
     except FileNotFoundError as exc:
         print("找不到文件：%s" % exc)
         return 1

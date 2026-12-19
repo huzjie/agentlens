@@ -1,0 +1,157 @@
+[
+ {
+  "trace_id": "7a2e4c9d1b8f3a6e5c0d2b7f4a1e9c3d",
+  "span_id": "led0000000000001",
+  "parent_span_id": "",
+  "name": "chat gpt-4o",
+  "operation": "chat",
+  "start_ns": 1734500000000000000,
+  "end_ns": 1734500000320000000,
+  "attributes": {
+   "gen_ai.operation.name": "chat",
+   "gen_ai.provider.name": "openai",
+   "gen_ai.request.model": "gpt-4o",
+   "gen_ai.response.model": "gpt-4o-2024-08-06",
+   "gen_ai.usage.input_tokens": 12000,
+   "gen_ai.usage.output_tokens": 420,
+   "gen_ai.usage.cache_read.input_tokens": 9000,
+   "gen_ai.usage.cache_write.input_tokens": 500
+  },
+  "resource": {
+   "service.name": "ledger-demo"
+  }
+ },
+ {
+  "trace_id": "7a2e4c9d1b8f3a6e5c0d2b7f4a1e9c3d",
+  "span_id": "led0000000000002",
+  "parent_span_id": "",
+  "name": "chat claude-sonnet-4",
+  "operation": "chat",
+  "start_ns": 1734500000400000000,
+  "end_ns": 1734500000810000000,
+  "attributes": {
+   "gen_ai.operation.name": "chat",
+   "gen_ai.provider.name": "anthropic",
+   "gen_ai.request.model": "claude-sonnet-4",
+   "gen_ai.usage.input_tokens": 8000,
+   "gen_ai.usage.output_tokens": 900,
+   "gen_ai.usage.cache_read.input_tokens": 6000,
+   "gen_ai.usage.cache_write.input_tokens": 1500
+  },
+  "resource": {
+   "service.name": "ledger-demo"
+  }
+ },
+ {
+  "trace_id": "7a2e4c9d1b8f3a6e5c0d2b7f4a1e9c3d",
+  "span_id": "led0000000000003",
+  "parent_span_id": "",
+  "name": "generate_content gemini-2.5-flash",
+  "operation": "generate_content",
+  "start_ns": 1734500000900000000,
+  "end_ns": 1734500001080000000,
+  "attributes": {
+   "gen_ai.operation.name": "generate_content",
+   "gen_ai.provider.name": "google",
+   "gen_ai.request.model": "gemini-2.5-flash",
+   "gen_ai.usage.input_tokens": 5000,
+   "gen_ai.usage.output_tokens": 1200
+  },
+  "resource": {
+   "service.name": "ledger-demo"
+  }
+ },
+ {
+  "trace_id": "7a2e4c9d1b8f3a6e5c0d2b7f4a1e9c3d",
+  "span_id": "led0000000000004",
+  "parent_span_id": "",
+  "name": "chat o3",
+  "operation": "chat",
+  "start_ns": 1734500001200000000,
+  "end_ns": 1734500003700000000,
+  "attributes": {
+   "gen_ai.operation.name": "chat",
+   "gen_ai.provider.name": "openai",
+   "gen_ai.request.model": "o3",
+   "gen_ai.usage.input_tokens": 3000,
+   "gen_ai.usage.output_tokens": 2000,
+   "gen_ai.usage.reasoning.output_tokens": 1500
+  },
+  "resource": {
+   "service.name": "ledger-demo"
+  }
+ },
+ {
+  "trace_id": "7a2e4c9d1b8f3a6e5c0d2b7f4a1e9c3d",
+  "span_id": "led0000000000005",
+  "parent_span_id": "",
+  "name": "chat acme-xl-9",
+  "operation": "chat",
+  "start_ns": 1734500002000000000,
+  "end_ns": 1734500002300000000,
+  "attributes": {
+   "gen_ai.operation.name": "chat",
+   "gen_ai.provider.name": "openai",
+   "gen_ai.request.model": "acme-xl-9",
+   "gen_ai.usage.input_tokens": 1000,
+   "gen_ai.usage.output_tokens": 500
+  },
+  "resource": {
+   "service.name": "ledger-demo"
+  }
+ },
+ {
+  "trace_id": "7a2e4c9d1b8f3a6e5c0d2b7f4a1e9c3d",
+  "span_id": "led0000000000006",
+  "parent_span_id": "",
+  "name": "execute_tool tool",
+  "operation": "execute_tool",
+  "start_ns": 1734500002400000000,
+  "end_ns": 1734500002480000000,
+  "attributes": {
+   "gen_ai.operation.name": "execute_tool"
+  },
+  "resource": {
+   "service.name": "ledger-demo"
+  }
+ },
+ {
+  "trace_id": "7a2e4c9d1b8f3a6e5c0d2b7f4a1e9c3e",
+  "span_id": "led0000000000007",
+  "parent_span_id": "",
+  "name": "chat gpt-4o-mini",
+  "operation": "chat",
+  "start_ns": 1734600000000000000,
+  "end_ns": 1734600000210000000,
+  "attributes": {
+   "gen_ai.operation.name": "chat",
+   "gen_ai.provider.name": "openai",
+   "gen_ai.request.model": "gpt-4o-mini",
+   "gen_ai.usage.input_tokens": 21000,
+   "gen_ai.usage.output_tokens": 800,
+   "gen_ai.usage.cache_read.input_tokens": 15000
+  },
+  "resource": {
+   "service.name": "ledger-demo"
+  }
+ },
+ {
+  "trace_id": "7a2e4c9d1b8f3a6e5c0d2b7f4a1e9c3e",
+  "span_id": "led0000000000008",
+  "parent_span_id": "",
+  "name": "chat deepseek-chat",
+  "operation": "chat",
+  "start_ns": 1734600000300000000,
+  "end_ns": 1734600000560000000,
+  "attributes": {
+   "gen_ai.operation.name": "chat",
+   "gen_ai.provider.name": "deepseek",
+   "gen_ai.request.model": "deepseek-chat",
+   "gen_ai.usage.input_tokens": 6000,
+   "gen_ai.usage.output_tokens": 700
+  },
+  "resource": {
+   "service.name": "ledger-demo"
+  }
+ }
+]

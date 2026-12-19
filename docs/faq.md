@@ -11,7 +11,7 @@ AgentLens 不是采集探针，它是**验收与核算工具**：要能对「别
 
 74 项按层分组（contract 9 / store 8 / semconv 9 / collector 8 / analytics 12 /
 mcp 8 / export 8 / http 6 / sdk 6），每项都是一个「可独立验证的行为断言」。
-它们不是测试的替代品——单测 189 条是细粒度的，doctor 是「装好了没」的冒烟清单。
+它们不是测试的替代品——单测 276 条是细粒度的，doctor 是「装好了没」的冒烟清单。
 
 ## `grade` 的等级怎么用？
 

@@ -2,6 +2,49 @@
 
 格式参照 Keep a Changelog，版本号用语义化版本。
 
+## 1.1.0 — 2026-12-19
+
+成本审计账本（`agentlens ledger`）：把「算出来的成本」变成「能验的账」。
+新增 22 个模块、21 个子命令、17 项账本自检、10 个示例、87 条单测、7 篇 ADR。
+
+### 新增
+
+- **账本层 `agentlens/ledger/`**（22 模块，只依赖 contract）：
+  `nano`（Decimal 金额）、`textnorm`（模型名归一）、`pricing`（价目表三级匹配）、
+  `usage`（5 个 token 字段 + 口径）、`spanline`（span → 账目行）、
+  `hashchain`（sha256 链）、`ledger`（周期归档 JSONL，只增不改）、
+  `lockfile`（周期锁 + rules_digest）、`reconcile`（四类差异 + 双容差）、
+  `audit`（R-* 规则 + 钱包上限）、`trend`（按日 / 补缺口 / 环比）、
+  `valuation`（无 token 三档区间，不入账）、`export`（CSV/FOCUS/JSON）、
+  `report`（Markdown 四节）、`guard`（CI 门禁 exit 2/3/4）、`ledgerquery`（周期矩阵）、
+  `cache`（缓存 ROI / 盈亏平衡）、`normalize`（单价单位归一 / 去重合并）、
+  `flow`（一站式）、`checks`（17 项自检）、`cli`（21 子命令）。
+- **CLI**：`agentlens ledger <子命令>`（`prices / summary / cost / close / verify /
+  list / totals / lock / verify-lock / diff / reconcile / trend / audit / value /
+  export / report / matrix / gate / cache / normalize / flow`）。
+- **夹具**：`data/ledger/demo_spans.json`（8 条 span，含未知模型与工具调用）。
+- **文档**：`docs/ledger.md`（可复用思路 + 示例块由 `readme_gen` 真算生成）。
+- **ADR**：0013 金额用 Decimal 序列化成字符串 / 0014 模型名归一 + 三级匹配 /
+  0015 哈希链账本 / 0016 周期锁 + rules_digest / 0017 对账双容差 /
+  0018 估值只出区间 + 单位换算的坑 / 0019 ledger 分层与 CLI flag 分仓。
+- **门禁**：`tools/check_ledger_doc.py`（账本文档一致性）、`check_layers` 加 ledger 层号。
+- **预设**：`configs/ledger/` 6 份（default / monthly-cap / ci-gate / contract-prices /
+  prepaid-po / dry-run）+ 合同价目示例。
+
+### 修复（写账本时真实踩到）
+
+- `ledger` 估值单位写成 `k-token/ms`（0.05 = 50,000 token/s），2 秒调用估成 $1.0
+  （真实 $0.001）→ 改为 `SPEED_TPS`（token/s），错误写法留在 ADR-0018 当反面教材。
+- `export_json` 摊平 `cost_usd` 列后 `normalize` 读不到 `cost` → 汇总全 0；
+  改成保持 entry 原形状（`usage` 嵌套、`cost` 字段）。
+- argparse 的 `--json` 写在子命令后面报 unrecognized → 全局 flag 用 `parents=[common]`
+  给每个子 parser 复制一份。
+
+### 已知限制（1.1.0）
+
+- 哈希链只解决「事后改不动」，不解决「谁能写」；要签名另挂（`SECURITY.md`）。
+- 单测总数 276（189 + 87），doctor 74 项不变，账本自检 17 项单独跑。
+
 ## 1.0.0 — 2026-12-18
 
 首个版本。围绕 OpenTelemetry GenAI 语义约定（`semantic-conventions-genai` v0.1.0）做

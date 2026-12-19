@@ -1,0 +1,5 @@
+{
+  "name": "dry-run",
+  "skip_close": true,
+  "note": "只算不关账：适合预演与对账"
+}

@@ -24,6 +24,8 @@ FAST_STEPS = [
     ("Schema 门禁", [sys.executable, "tools/check_schema.py"]),
     ("语料门禁", [sys.executable, "tools/check_corpus.py"]),
     ("文档口径门禁", [sys.executable, "tools/check_claims.py"]),
+    ("账本自检", [sys.executable, "-m", "agentlens.ledger.checks"]),
+    ("账本文档门禁", [sys.executable, "tools/check_ledger_doc.py"]),
 ]
 
 EXAMPLES_STEP = ("可跑示例", None)

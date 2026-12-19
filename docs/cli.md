@@ -1,4 +1,4 @@
-# CLI：16 个子命令
+# CLI：17 个子命令
 
 ```
 python -m agentlens <command> [options]
@@ -22,6 +22,7 @@ python -m agentlens <command> [options]
 | `view` | 起看板 | `--port` |
 | `doctor` | 自检套件（74 项） | `--only <group>` |
 | `demo` | 写入一条富示例 trace | `--db` |
+| `ledger` | 成本审计账本（21 个子命令，见 `docs/ledger.md`） | `ledger <子命令> ...` |
 | `version` | 版本 | |
 
 ## 环境变量

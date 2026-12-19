@@ -1,0 +1,7 @@
+{
+  "name": "default",
+  "period": null,
+  "prices": null,
+  "cap": 0,
+  "note": "默认账本配置：内置价目表、不设钱包上限"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "contract-prices",
+  "prices": "configs/ledger/prices-contract.json",
+  "note": "合同价目覆盖（示例：gpt-4o 大客户 8 折）"
+}
